@@ -1,0 +1,279 @@
+/* ================== login.css — Login de Dataset PHPeitor en dos pasos ==================
+   Mismo patrón que Odonto360 y Ubuntux: marco dividido, pasos 01/02, campos de línea y Figtree (local, en /branding/fonts).
+   Colores de la marca: azul marino #060C3B y rosa #F43F5E. Tema claro por defecto; oscuro con html.ds-noche.
+   Sobre el rosa la letra va en azul marino, nunca en blanco. */
+html, body { margin: 0; padding: 0; }
+.ds {
+  --bg: #f3f3f7; --surface: #ffffff; --surface-2: #f0f0f5; --surface-3: #e4e5ec; --border: #d6d7e1;
+  --text: #060c3b; --muted: #5b5e7c; --dim: #9698ae;
+  --accent: #f43f5e; --accent-ink: #be123c; --on-accent: #060c3b;
+  --navy: #060c3b; --navy-2: #383d62;
+  --good: #1f7a55; --good-bg: #dff1e8; --bad: #be123c;
+  --ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  color-scheme: light; color: var(--text);
+  font-family: "Figtree", "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 24px 16px; box-sizing: border-box;
+  background:
+    radial-gradient(1000px 520px at 0% -10%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%),
+    radial-gradient(800px 480px at 110% 110%, color-mix(in srgb, #3b4a9e 14%, transparent), transparent 60%),
+    var(--bg);
+}
+html.ds-noche .ds {
+  --bg: #05071a; --surface: #0e112b; --surface-2: #161a3a; --surface-3: #20254e; --border: #2d3362;
+  --text: #eceefb; --muted: #a3a7c9; --dim: #6b6f98;
+  --accent: #fb5a76; --accent-ink: #ff8da1; --on-accent: #060c3b;
+  --navy: #c9ccf0; --navy-2: #8f94c9;
+  --good: #5fc596; --good-bg: #12301f; --bad: #ff8da1;
+  color-scheme: dark;
+}
+.ds *, .ds *::before, .ds *::after { box-sizing: border-box; }
+.ds button { font: inherit; }
+.ds [hidden] { display: none !important; }
+.ds-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Marco */
+.ds-marco {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  width: 100%; max-width: 1100px; margin: 0 auto; min-height: clamp(560px, calc(100vh - 110px), 660px); padding: 10px; gap: 10px;
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 28px; box-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 30px 70px -38px rgb(6 12 59 / .45);
+  animation: ds-subir .45s cubic-bezier(.2, .8, .2, 1) both;
+}
+html.ds-noche .ds-marco { box-shadow: 0 30px 80px -30px rgb(0 0 0 / .75); }
+@keyframes ds-subir { from { opacity: 0; transform: translateY(12px); } }
+.ds-col { display: flex; flex-direction: column; padding: 26px 34px 22px 38px; min-width: 0; }
+.ds-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ds-der { display: flex; align-items: center; gap: 8px; }
+.ds-logo { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.ds-logo svg { display: block; flex: none; }
+.ds-logo small { font-size: inherit; font-weight: 500; color: var(--accent-ink); }
+.ds-cuerpo { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 28px 0; max-width: 430px; width: 100%; }
+.ds-tema {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: transparent; color: var(--muted); transition: color .2s, background-color .2s;
+}
+.ds-tema:hover { color: var(--text); background: var(--surface-2); }
+.ds-tema:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ds-tema svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* Pasos */
+.ds-pasos { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+.ds-pasos li {
+  counter-increment: paso; display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500; color: var(--dim);
+  padding: 4px 10px 4px 5px; border: 1px solid var(--border); border-radius: 999px; transition: color .25s, border-color .25s;
+}
+.ds-pasos li::before {
+  content: counter(paso); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  font-size: 10.5px; background: var(--surface-2); color: var(--muted); transition: inherit;
+}
+.ds-pasos li.on { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.ds-pasos li.on::before { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.ds-pasos li.hecho { color: var(--good); }
+.ds-pasos li.hecho::before { content: "✓"; background: var(--good-bg); color: var(--good); }
+
+.ds-miga { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); letter-spacing: .01em; }
+.ds-miga b { color: var(--accent-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.ds-entra { animation: ds-entra .42s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ds-entra { from { opacity: 0; transform: translateX(14px); filter: blur(3px); } }
+
+.ds-titulo { margin: 0; font-weight: 400; letter-spacing: -.025em; line-height: 1.06; color: var(--text); font-size: 44px; }
+.ds-sub { margin: 8px 0 28px; font-size: 14px; color: var(--muted); }
+
+/* Campos de línea */
+.ds-campo { display: block; }
+.ds-campo + .ds-campo { margin-top: 20px; }
+.ds-campo > span { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 2px; transition: color .2s; }
+.ds-campo .ds-ctl { position: relative; }
+.ds-campo input {
+  width: 100%; height: 40px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: 15px; letter-spacing: .01em; outline: none; box-shadow: none;
+  background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--border), var(--border));
+  background-size: 0% 2px, 100% 1px; background-position: 0 100%, 0 100%; background-repeat: no-repeat;
+  transition: background-size .35s cubic-bezier(.2, .8, .2, 1);
+}
+.ds-campo input#password { padding-right: 40px; }
+.ds-campo input::placeholder { color: var(--dim); opacity: .8; }
+.ds-campo input:focus { background-size: 100% 2px, 100% 1px; }
+.ds-campo input[aria-invalid="true"] { background-image: linear-gradient(var(--bad), var(--bad)), linear-gradient(var(--bad), var(--bad)); }
+.ds-campo input:read-only { opacity: .6; }
+.ds-campo:focus-within > span { color: var(--accent-ink); }
+.ds-ojo {
+  position: absolute; right: -6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
+  width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.ds-ojo:hover { color: var(--text); background: var(--surface-2); }
+.ds-ojo:focus-visible { outline: 2px solid var(--ring); }
+.ds-ojo svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ds-mayus { display: block; margin-top: 6px; font-size: 12px; color: var(--accent-ink); }
+
+.ds-recordar { display: flex; width: fit-content; align-items: center; gap: 8px; margin-top: 20px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+.ds-recordar input {
+  appearance: none; -webkit-appearance: none; margin: 0; width: 16px; height: 16px; flex: none; border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--text) 35%, var(--border)); background: var(--surface); cursor: pointer;
+  display: grid; place-items: center; transition: background-color .15s, border-color .15s;
+}
+.ds-recordar input::after { content: ""; width: 8px; height: 4px; border: 2px solid var(--on-accent); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px) scale(0); transition: transform .15s; }
+.ds-recordar input:checked { background: var(--accent); border-color: var(--accent); }
+.ds-recordar input:checked::after { transform: rotate(-45deg) translate(1px, -1px) scale(1); }
+.ds-recordar input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.ds-err { display: none; margin: 12px 0 0; font-size: 13px; color: var(--bad); gap: 6px; align-items: baseline; }
+.ds-err.show { display: flex; animation: ds-fundido .2s ease-out both; }
+.ds-err::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--bad); transform: translateY(-1px); }
+@keyframes ds-fundido { from { opacity: 0; } }
+
+.ds-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px;
+  height: 46px; padding: 0 22px; min-width: 150px; border-radius: 12px; border: 0; cursor: pointer;
+  background: #060c3b; color: #ffffff; font-size: 14.5px; font-weight: 500;
+  box-shadow: 0 10px 22px -12px rgb(6 12 59 / .7); transition: transform .15s ease, background-color .3s;
+}
+.ds-boton svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.ds-boton:hover:not(:disabled) { background: #383d62; }
+.ds-boton:hover:not(:disabled) svg { transform: translateX(3px); }
+.ds-boton:active:not(:disabled) { transform: translateY(1px); }
+.ds-boton:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.ds-boton:disabled { cursor: default; opacity: .85; }
+.ds-boton.ok, html.ds-noche .ds-boton.ok { background: var(--good); color: #fff; opacity: 1; }
+html.ds-noche .ds-boton, html.ds-noche .ds-boton:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+html.ds-noche .ds-boton.ok { color: #06231a; }
+.ds-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ds-gira .7s linear infinite; }
+@keyframes ds-gira { to { transform: rotate(360deg); } }
+.ds-registro { display: inline-block; margin: 18px 0 0 14px; font-size: 13.5px; color: var(--accent-ink); }
+.ds-nota { display: flex; align-items: center; gap: 6px; margin: 16px 0 0; font-size: 12px; color: var(--muted); }
+.ds-nota svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.ds-sacude-0 { animation: ds-sacude-0 .42s cubic-bezier(.36, .07, .19, .97) both; }
+.ds-sacude-1 { animation: ds-sacude-1 .42s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes ds-sacude-0 { 10%, 90% { transform: translateX(-1px) } 20%, 80% { transform: translateX(3px) } 30%, 50%, 70% { transform: translateX(-6px) } 40%, 60% { transform: translateX(6px) } }
+@keyframes ds-sacude-1 { 10%, 90% { transform: translateX(-1px) } 20%, 80% { transform: translateX(3px) } 30%, 50%, 70% { transform: translateX(-6px) } 40%, 60% { transform: translateX(6px) } }
+
+/* =====================================================================================================
+   Paso 1 · «Mantén presionado para graficar»
+   ===================================================================================================== */
+.ds-vb-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.ds-vb-cab h2 { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: -.025em; line-height: 1.1; color: var(--text); }
+.ds-vb-cab p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); transition: color .2s; }
+.ds-candado {
+  flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  box-shadow: 0 1px 0 rgb(255 255 255 / .7) inset, 0 6px 14px -8px rgb(6 12 59 / .35);
+  transition: color .3s, border-color .3s, transform .3s cubic-bezier(.3, 1.6, .5, 1);
+}
+html.ds-noche .ds-candado { box-shadow: 0 6px 14px -8px rgb(0 0 0 / .6); }
+.ds-candado svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ds-candado .abierto { display: none; }
+.ds-listo .ds-candado { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--border)); transform: rotate(-8deg) scale(1.05); }
+.ds-listo .ds-candado .cerrado { display: none; }
+.ds-listo .ds-candado .abierto { display: block; }
+.ds-fallo .ds-vb-cab p { color: var(--bad); }
+.ds-listo .ds-vb-cab p { color: var(--good); }
+
+.ds-escena { display: block; width: 100%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none; }
+.ds-fallo .ds-escena { animation: ds-sacude-0 .42s cubic-bezier(.36, .07, .19, .97) both; }
+
+.ds-tarjeta { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; filter: drop-shadow(0 10px 14px rgb(6 12 59 / .1)); }
+html.ds-noche .ds-tarjeta { filter: drop-shadow(0 10px 16px rgb(0 0 0 / .5)); }
+.ds-listo .ds-tarjeta { stroke: color-mix(in srgb, var(--good) 55%, var(--border)); }
+.ds-guia { stroke: var(--surface-3); stroke-width: 1; stroke-dasharray: 3 4; }
+.ds-eje { stroke: var(--border); stroke-width: 1.4; stroke-linecap: round; }
+.ds-barra-fondo { fill: var(--surface-2); }
+.ds-barra { fill: var(--navy); }
+.ds-barra-acento { fill: var(--accent); }
+.ds-linea { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
+.ds-nodo { fill: var(--surface); stroke: var(--accent); stroke-width: 2; opacity: 0; transform: scale(.3); transform-box: fill-box; transform-origin: center; transition: opacity .15s, transform .25s cubic-bezier(.3, 1.6, .5, 1), stroke .3s; }
+.ds-nodo.on { opacity: 1; transform: scale(1); }
+.ds-listo .ds-linea, .ds-listo .ds-nodo { stroke: var(--good); }
+.ds-pct { font: 600 19px "Figtree", Inter, sans-serif; fill: var(--text); font-variant-numeric: tabular-nums; }
+.ds-pct-lbl { font: 500 8.5px "Figtree", Inter, sans-serif; letter-spacing: .03em; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.ds-check { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; }
+.ds-listo .ds-check { stroke-dashoffset: 0; transition: stroke-dashoffset .4s .1s ease-out; }
+.ds-check-bg { fill: var(--good); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.4); }
+.ds-listo .ds-check-bg { opacity: 1; transform: scale(1); transition: opacity .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+html.ds-noche .ds-check { stroke: #06231a; }
+
+/* etapas Datos → Consulta → Gráfico */
+.ds-etapas { display: flex; align-items: center; gap: 0; margin: 10px 0 0; padding: 0; list-style: none; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--dim); }
+.ds-etapas li { display: flex; align-items: center; gap: 6px; transition: color .25s; }
+.ds-etapas li + li::before { content: ""; width: 30px; height: 2px; margin: 0 10px; border-radius: 2px; background: var(--surface-3); transition: background-color .25s; }
+.ds-etapas li i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--border); transition: background-color .25s, border-color .25s, box-shadow .25s; }
+.ds-etapas li.on { color: var(--text); }
+.ds-etapas li.on::before { background: var(--accent); }
+.ds-etapas li.on i { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.ds-listo .ds-etapas li { color: var(--good); }
+.ds-listo .ds-etapas li::before { background: var(--good); }
+.ds-listo .ds-etapas li i { background: var(--good); border-color: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent); }
+
+/* botón «Mantén presionado» con relleno de avance */
+.ds-hold {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; margin-top: 16px;
+  border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer;
+  font-size: 14.5px; font-weight: 500; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform .12s ease, border-color .2s, box-shadow .2s;
+}
+.ds-hold:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.ds-hold:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.ds-hold.apretado { transform: scale(.985); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+.ds-relleno { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(var(--p, 0)); background: var(--accent); }
+.ds-listo .ds-relleno { background: var(--good); }
+.ds-txt { position: relative; display: inline-flex; align-items: center; gap: 8px; z-index: 1; }
+.ds-txt-claro { position: absolute; inset: 0; justify-content: center; color: var(--on-accent); clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0); }
+.ds-txt svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ds-hold.apretado .ds-txt svg { animation: ds-sube .6s ease-in-out infinite; }
+@keyframes ds-sube { 50% { transform: translateY(-3px); } }
+.ds-listo .ds-hold { border-color: var(--good); cursor: default; }
+.ds-listo .ds-hold .ds-txt { color: #fff; }
+html.ds-noche .ds-listo .ds-hold .ds-txt { color: #06231a; }
+.ds-listo .ds-txt-claro { clip-path: none; }
+.ds-ayuda { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--dim); transition: opacity .2s; }
+.ds-listo .ds-ayuda { opacity: 0; }
+
+/* =====================================================================================================
+   Panel del personaje (Rive)
+   ===================================================================================================== */
+.ds-panel {
+  position: relative; overflow: hidden; border-radius: 20px; isolation: isolate; min-height: 100%;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(360px 300px at 50% 46%, rgb(255 255 255 / .16), transparent 70%),
+    radial-gradient(520px 380px at 100% 100%, rgb(244 63 94 / .38), transparent 68%),
+    linear-gradient(155deg, #0b1354 0%, #060c3b 55%, #1a0f3f 100%);
+}
+.ds-avatar { display: block; width: min(64%, 330px); aspect-ratio: 1; cursor: pointer; }
+.ds-chips { position: absolute; left: 16px; top: 16px; right: 16px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ds-chips li {
+  font-size: 11.5px; font-weight: 500; color: #fff; padding: 4px 10px; border-radius: 999px;
+  background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .26); backdrop-filter: blur(8px) saturate(140%);
+}
+.ds-firma {
+  position: absolute; left: 14px; bottom: 14px; z-index: 2; display: flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 5px; border-radius: 12px; color: #fff;
+  background: rgb(4 8 42 / .55); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(10px) saturate(140%);
+}
+.ds-firma-logo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #fff; color: #060c3b; }
+.ds-firma span:last-child { display: flex; flex-direction: column; line-height: 1.2; }
+.ds-firma b { font-size: 11.5px; font-weight: 500; }
+.ds-firma small { font-size: 10px; opacity: .8; }
+
+/* Celular: el personaje arriba, el formulario abajo */
+@media (max-width: 860px) {
+  .ds { justify-content: flex-start; padding: 12px; }
+  .ds-marco { grid-template-columns: 1fr; min-height: 0; border-radius: 24px; }
+  .ds-panel { order: -1; height: 220px; min-height: 0; border-radius: 16px; }
+  .ds-avatar { width: 180px; }
+  .ds-chips { display: none; }
+  .ds-firma { left: 10px; bottom: 10px; }
+  .ds-col { padding: 18px 14px 20px; }
+  .ds-cuerpo { max-width: none; padding: 22px 0 8px; }
+  .ds-titulo { font-size: 36px; }
+}
+@media (max-width: 420px) {
+  .ds-pasos li { font-size: 0; padding: 3px; gap: 0; }
+  .ds-pasos li::before { font-size: 10.5px; }
+  .ds-etapas li + li::before { width: 16px; margin: 0 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-marco, .ds-entra, .ds-sacude-0, .ds-sacude-1, .ds-fallo .ds-escena, .ds-hold.apretado .ds-txt svg { animation: none !important; }
+}

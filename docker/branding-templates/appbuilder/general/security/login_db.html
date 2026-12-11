@@ -1,185 +1,154 @@
-{# Copia de flask_appbuilder 4.5.0 (templates/appbuilder/general/security/login_db.html)
-   con el personaje animado de PHPeitor Dataset (docker/branding/dataset.riv).
+{# Login de Dataset PHPeitor en dos pasos: 01 Verificar -> 02 Ingresar (mismo patrón que Odonto360 y Ubuntux).
 
-   Animaciones del View Model "ViewModel1" del .riv:
-     typingBoolean  -> Typing  (mientras se escribe)
+   Página propia: no extiende appbuilder/base.html, así que no carga la barra ni los bundles de Superset.
+   Paso 1: «Mantén presionado para graficar». Es una pausa de interfaz, no una barrera de seguridad:
+   la protección real es la autenticación de Superset. Si login.js no carga, el formulario se muestra igual.
+   Estilos y lógica: docker/branding/login/login.css y login.js (servidos en /branding/login/...).
+
+   Personaje Rive (docker/branding/dataset.riv), View Model "ViewModel1":
+     typingBoolean  -> Typing  (al graficar en el paso 1 y mientras se escribe)
      loadingBoolean -> Lading  (mientras se valida el login)
      correct        -> Correct (login correcto, luego redirige)
      wrong          -> Wrong   (usuario o contraseña incorrectos)
-     jump           -> Jump    (clic en el personaje)
-   Reveal e Idle las reproduce el state machine al entrar y en reposo. #}
-{% extends "appbuilder/base.html" %}
+     jump           -> Jump    (clic en el personaje y al terminar la verificación) #}
 {% import "superset/macros.html" as macros %}
-
-{% block content %}
-<style>
-  .phpeitor-avatar {
-    display: block;
-    width: 240px;
-    height: 240px;
-    margin: 0 auto -64px;
-    cursor: pointer;
-  }
-  .phpeitor-login-error {
-    display: none;
-    margin-bottom: 12px;
-  }
-</style>
-
-<div class="container">
-    <canvas id="phpeitor-avatar" class="phpeitor-avatar" width="480" height="480"
-            role="img" aria-label="Dataset PHPeitor"></canvas>
-    <div id="loginbox" class="mainbox col-md-6 col-md-offset-3 col-sm-8 col-sm-offset-2">
-        <div class="panel panel-primary" >
-            <div class="panel-heading">
-                <div class="panel-title">{{ title }}</div>
-            </div>
-            <div style="padding-top:30px" class="panel-body" >
-
-                <div id="phpeitor-login-error" class="alert alert-danger phpeitor-login-error" role="alert"></div>
-
-                <form class="form" action="" method="post" name="login" id="phpeitor-login-form">
-                    {{form.hidden_tag()}}
-                    <div class="help-block">{{_("Enter your login and password below")}}:</div>
-                    <div class="control-group{% if form.errors.openid is defined %} error{% endif %}">
-                        <label class="control-label" for="username">{{_("Username")}}:</label>
-
-                        <div class="controls">
-                            <div class="input-group">
-                                <span class="input-group-addon"><i class="fa fa-user"></i></span>
-                                {{ form.username(size = 80, class = "form-control", autofocus = true) }}
-                            </div>
-                            {% for error in form.errors.get('openid', []) %}
-                            <span class="help-inline">[{{error}}]</span><br>
-                            {% endfor %}
-                            <label class="control-label" for="password">{{_("Password")}}:</label>
-
-                            <div class="input-group">
-                                <span class="input-group-addon"><i class="fa fa-key"></i></span>
-                                {{ form.password(size = 80, class = "form-control") }}
-                            </div>
-                            {% for error in form.errors.get('openid', []) %}
-                            <span class="help-inline">[{{error}}]</span><br>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="control-group">
-                        <div class="controls">
-                            <br>
-                            <div>
-                                <input class="btn btn-primary btn-block" type="submit" value="{{_('Sign In')}}">
-                                {% if appbuilder.sm.auth_user_registration %}
-                                <a href="{{appbuilder.sm.get_url_for_registeruser}}" class="btn btn-block btn-primary" data-toggle="tooltip" rel="tooltip"
-                                title="{{_('If you are not already a user, please register')}}">
-                                    {{_('Register')}}
-                                </a>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </form>
-
-            </div>
+{% set nonce = macros.get_nonce() %}
+{% set glyph = "M22.993 0.000L94.993 0.000L116.492 28.000L106.501 71.035L72.000 99.035L0.000 99.035Z M44.492 28.000L34.501 71.035L78.501 71.035L88.492 28.000Z" %}
+{% set mensajes = get_flashed_messages() %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ appbuilder.app_name }} · Ingresar</title>
+  {% for favicon in appbuilder.app.config['FAVICONS'] %}
+  <link rel="{{ favicon.rel if favicon.rel else 'icon' }}" type="{{ favicon.type if favicon.type else 'image/png' }}" href="{{ favicon.href }}">
+  {% endfor %}
+  <script nonce="{{ nonce }}">try{var t=localStorage.getItem('dataset_login_tema');if(t==='noche'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('ds-noche');}catch(e){}</script>
+  <style>
+    @font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("{{ brand_url('fonts/figtree-400.woff2') }}") format("woff2"); }
+    @font-face { font-family: "Figtree"; font-weight: 500; font-display: swap; src: url("{{ brand_url('fonts/figtree-500.woff2') }}") format("woff2"); }
+    @font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("{{ brand_url('fonts/figtree-600.woff2') }}") format("woff2"); }
+  </style>
+  <link rel="stylesheet" href="{{ brand_url('login/login.css') }}">
+</head>
+<body>
+<div id="ds-login" class="ds"
+     data-riv="{{ brand_url('dataset.riv') }}"
+     data-wasm="{{ brand_url('rive/rive.wasm') }}"
+     data-error="{{ _('Invalid login. Please try again.') }}">
+  <div class="ds-marco">
+    <!-- ---------- columna del formulario ---------- -->
+    <section class="ds-col">
+      <header class="ds-cabecera">
+        <span class="ds-logo">
+          <svg viewBox="-4 -4 125 107" width="24" height="21" role="img" aria-label="Dataset PHPeitor"><path fill="currentColor" d="{{ glyph }}"/></svg>
+          <span>Dataset <small>PHPeitor</small></span>
+        </span>
+        <div class="ds-der">
+          <ol class="ds-pasos" aria-label="Pasos para ingresar">
+            <li id="ds-p1" class="on" aria-current="step">Verificar</li>
+            <li id="ds-p2">Ingresar</li>
+          </ol>
+          <button type="button" class="ds-tema" id="ds-tema" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+          </button>
         </div>
-    </div>
+      </header>
+
+      <div class="ds-cuerpo">
+        <p class="ds-miga"><b id="ds-num">01</b> / <span id="ds-etapa">Verificación</span></p>
+
+        <!-- Paso 1: «Mantén presionado para graficar» -->
+        <div id="ds-paso1" class="ds-paso1 ds-entra">
+          <div class="ds-vb-cab">
+            <span class="ds-candado" aria-hidden="true">
+              <svg class="cerrado" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <svg class="abierto" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-.9"/></svg>
+            </span>
+            <div>
+              <h2>Verifica que eres tú</h2>
+              <p id="ds-vb-sub">Arma el gráfico para continuar.</p>
+            </div>
+          </div>
+
+          <svg id="ds-escena" class="ds-escena" viewBox="0 0 340 186" aria-hidden="true"></svg>
+
+          <ol class="ds-etapas" aria-label="Etapas del gráfico">
+            <li><i></i>Datos</li>
+            <li><i></i>Consulta</li>
+            <li><i></i>Gráfico</li>
+          </ol>
+
+          <button type="button" class="ds-hold" id="ds-hold" aria-describedby="ds-ayuda">
+            <span class="ds-relleno" aria-hidden="true"></span>
+            <span class="ds-txt">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+              <span class="ds-lbl">Mantén presionado para graficar</span>
+            </span>
+            <!-- copia del texto en el color de contraste, recortada al ancho del relleno: siempre legible -->
+            <span class="ds-txt ds-txt-claro" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+              <span class="ds-lbl">Mantén presionado para graficar</span>
+            </span>
+          </button>
+          <p class="ds-ayuda" id="ds-ayuda">Con el mouse, el dedo o la barra espaciadora</p>
+          <p class="ds-sr" id="ds-vivo" aria-live="polite"></p>
+        </div>
+
+        <!-- Paso 2: usuario y contraseña -->
+        <form id="ds-form" class="ds-entra" action="" method="post" name="login" novalidate hidden>
+          {{ form.hidden_tag() }}
+          <h1 class="ds-titulo" id="ds-titulo">Ingresa a Dataset</h1>
+          <p class="ds-sub" id="ds-sub">Usa tu usuario y tu contraseña de siempre.</p>
+
+          <label class="ds-campo" for="username">
+            <span>{{ _("Username") }}</span>
+            <div class="ds-ctl">
+              {{ form.username(placeholder="Tu usuario", autocomplete="username", spellcheck="false", maxlength=64) }}
+            </div>
+          </label>
+          <label class="ds-campo" for="password">
+            <span>{{ _("Password") }}</span>
+            <div class="ds-ctl">
+              {{ form.password(placeholder="••••••••", autocomplete="current-password") }}
+              <button type="button" class="ds-ojo" id="ds-ojo" aria-label="Mostrar contraseña" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <small class="ds-mayus" id="ds-mayus" hidden>Bloq Mayús está activado</small>
+          </label>
+          <label class="ds-recordar"><input type="checkbox" id="ds-recordar"> Recordar mi usuario</label>
+
+          {# Mensajes del servidor (login inválido, sesión cerrada…). login.js lee los de la respuesta al enviar. #}
+          <div id="ds-err" class="ds-err{% if mensajes %} show{% endif %}" role="alert" aria-live="polite">{% for mensaje in mensajes %}<span data-ds-flash>{{ mensaje }}</span>{% endfor %}</div>
+
+          <button id="ds-entrar" class="ds-boton" type="submit">Ingresar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+          {% if appbuilder.sm.auth_user_registration %}
+          <a class="ds-registro" href="{{ appbuilder.sm.get_url_for_registeruser }}">{{ _('Register') }}</a>
+          {% endif %}
+          <p class="ds-nota"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> ¿Olvidaste tu contraseña? Pide al administrador que la reinicie.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ---------- panel del personaje (Rive) ---------- -->
+    <aside class="ds-panel">
+      <canvas id="ds-avatar" class="ds-avatar" role="img" aria-label="Personaje de Dataset PHPeitor"></canvas>
+      <ul class="ds-chips" aria-label="Qué hay en Dataset">
+        <li>Tableros</li><li>Gráficos</li><li>Datasets</li><li>SQL Lab</li>
+      </ul>
+      <footer class="ds-firma">
+        <span class="ds-firma-logo" aria-hidden="true"><svg viewBox="-4 -4 125 107" width="20" height="17"><path fill="currentColor" d="{{ glyph }}"/></svg></span>
+        <span><b>Dataset PHPeitor</b><small>Tableros y análisis de datos</small></span>
+      </footer>
+    </aside>
+  </div>
 </div>
 
-<script src="{{ brand_url('rive/rive.js') }}" nonce="{{ macros.get_nonce() }}"></script>
-<script nonce="{{ macros.get_nonce() }}">
-(function () {
-  var form = document.getElementById("phpeitor-login-form");
-  var errorBox = document.getElementById("phpeitor-login-error");
-  var canvas = document.getElementById("phpeitor-avatar");
-  var vm = null;
-
-  // --- Personaje Rive (si no carga, el login funciona igual) -----------------
-  if (window.rive) {
-    rive.RuntimeLoader.setWasmUrl("{{ brand_url('rive/rive.wasm') }}");
-    var avatar = new rive.Rive({
-      src: "{{ brand_url('dataset.riv') }}",
-      canvas: canvas,
-      stateMachines: "State Machine 1",
-      autoplay: true,
-      autoBind: true,
-      layout: new rive.Layout({ fit: rive.Fit.Contain }),
-      onLoad: function () {
-        avatar.resizeDrawingSurfaceToCanvas();
-        vm = avatar.viewModelInstance;
-      },
-    });
-  }
-  function setBool(name, value) {
-    var prop = vm && vm.boolean(name);
-    if (prop) prop.value = value;
-  }
-  function fire(name) {
-    var prop = vm && vm.trigger(name);
-    if (prop) prop.trigger();
-  }
-
-  canvas.addEventListener("click", function () { fire("jump"); });
-
-  // --- Typing mientras se escribe -------------------------------------------
-  var typingTimer = null;
-  form.querySelectorAll("#username, #password").forEach(function (input) {
-    input.addEventListener("input", function () {
-      setBool("typingBoolean", true);
-      clearTimeout(typingTimer);
-      typingTimer = setTimeout(function () { setBool("typingBoolean", false); }, 900);
-    });
-    input.addEventListener("blur", function () { setBool("typingBoolean", false); });
-  });
-
-  // --- Envío: cargando -> correcto / incorrecto -----------------------------
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
-  form.addEventListener("submit", function (event) {
-    if (!window.fetch) return; // navegador antiguo: envío normal
-    event.preventDefault();
-    errorBox.style.display = "none";
-    clearTimeout(typingTimer);
-    setBool("typingBoolean", false);
-    setBool("loadingBoolean", true);
-
-    var request = fetch(window.location.href, {
-      method: "POST",
-      body: new FormData(form),
-      credentials: "same-origin",
-      redirect: "follow",
-    });
-
-    // el "cargando" se ve al menos 700 ms aunque el servidor responda antes
-    Promise.all([request, wait(700)]).then(function (results) {
-      var response = results[0];
-      var finalPath = new URL(response.url).pathname;
-      setBool("loadingBoolean", false);
-
-      if (finalPath.indexOf("/login") !== 0) {
-        fire("correct");
-        return wait(1200).then(function () { window.location.href = response.url; });
-      }
-
-      fire("wrong");
-      return response.text().then(function (html) {
-        var page = new DOMParser().parseFromString(html, "text/html");
-        var alerts = page.querySelectorAll("#alert-container .alert");
-        var alert = alerts[alerts.length - 1];
-        errorBox.textContent = alert
-          ? alert.textContent.replace("\u00d7", "").trim()
-          : {{ _('Invalid login. Please try again.')|tojson }};
-        errorBox.style.display = "block";
-        // el token CSRF puede renovarse en cada respuesta
-        var token = page.querySelector("input[name=csrf_token]");
-        var current = form.querySelector("input[name=csrf_token]");
-        if (token && current) current.value = token.value;
-        form.querySelector("#password").select();
-      });
-    }).catch(function () {
-      setBool("loadingBoolean", false);
-      form.submit(); // si falla la red, envío normal
-    });
-  });
-})();
-</script>
-{% endblock %}
+<script src="{{ brand_url('rive/rive.js') }}" nonce="{{ nonce }}"></script>
+<script src="{{ brand_url('login/login.js') }}" nonce="{{ nonce }}"></script>
+<script nonce="{{ nonce }}">/* Red de seguridad: si login.js no cargó, el formulario se muestra igual (sin el paso de verificación). */
+setTimeout(function(){ if(!window.loginDataset){ var f=document.getElementById('ds-form'), p=document.getElementById('ds-paso1'); if(f) f.hidden=false; if(p) p.hidden=true; } }, 2500);</script>
+</body>
+</html>
